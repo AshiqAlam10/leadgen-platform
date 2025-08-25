@@ -1,0 +1,28 @@
+image: node:20-bullseye
+
+pipelines:
+  default:
+    - step:
+        name: Build & Test
+        caches:
+          - node
+        services:
+          - docker
+        script:
+          - corepack enable
+          - pnpm i
+          - pnpm -w build || true
+          - |
+            echo "Installing Playwright deps"
+            pnpm -C apps/tests i
+            npx playwright install --with-deps
+          - docker compose up -d
+          - sleep 10
+          - pnpm -C apps/tests test
+        artifacts:
+          - apps/tests/playwright-report/**
+
+definitions:
+  services:
+    docker:
+      memory: 1024

@@ -1,0 +1,24 @@
+# Node
+node_modules
+.pnp.*
+
+# Python
+__pycache__
+*.pyc
+.venv
+.poetry
+
+# OS/IDE
+.DS_Store
+.idea/
+.vscode/
+
+# Build
+.next/
+dist/
+coverage/
+
+# Docker
+*.log
+*.pid
+yb_data/

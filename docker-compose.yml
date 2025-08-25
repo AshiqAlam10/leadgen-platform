@@ -1,0 +1,39 @@
+services:
+  db:
+    image: yugabytedb/yugabyte:latest
+    container_name: yb-dev
+    command: ["/bin/bash", "-lc", "bin/yugabyted start --daemon=false"]
+    ports:
+      - "5433:5433"   # Postgres wire
+      - "7000:7000"   # DB admin UI
+    volumes:
+      - ./yb_data:/root/var
+
+  backend:
+    build:
+      context: ./apps/backend
+      dockerfile: Dockerfile
+    command: poetry run uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload
+    environment:
+      - PYTHONUNBUFFERED=1
+    ports:
+      - "8000:8000"
+    depends_on:
+      - db
+    volumes:
+      - ./apps/backend:/app
+
+  frontend:
+    build:
+      context: ./apps/frontend
+      dockerfile: Dockerfile
+    command: pnpm dev --port 3000 --hostname 0.0.0.0
+    ports:
+      - "3000:3000"
+    depends_on:
+      - backend
+    volumes:
+      - ./apps/frontend:/app
+      - /app/node_modules
+
+
