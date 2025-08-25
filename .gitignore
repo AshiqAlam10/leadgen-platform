@@ -22,3 +22,8 @@ coverage/
 *.log
 *.pid
 yb_data/
+
+# Playwright artifacts
+apps/tests/test-results/
+apps/tests/playwright-report/
+apps/tests/blob-report/
